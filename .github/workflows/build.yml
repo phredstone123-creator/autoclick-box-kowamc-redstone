@@ -1,0 +1,24 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: organizar pastas
+        run: |
+          mkdir -p gradle/wrapper src/main/java/com/example/autoclick src/main/resources/assets/autoclick/lang
+          mv gradle-wrapper.jar gradle-wrapper.properties gradle/wrapper/
+          mv AutoClick.java src/main/java/com/example/autoclick/
+          mv fabric.mod.json src/main/resources/
+          mv pt_br.json src/main/resources/assets/autoclick/lang/
+      - name: compilar
+        run: sh gradlew build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: autoclick
+          path: build/libs/*.jar
